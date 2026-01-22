@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  # 1. VERİTABANI (PostGIS - Harita Destekli)
+  db:
+    image: postgis/postgis:15-3.3
+    environment:
+      POSTGRES_USER: seko
+      POSTGRES_PASSWORD: 1234
+      POSTGRES_DB: c2_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U seko -d c2_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # 2. BACKEND (API)
+  backend:
+    build: ./backend
+    container_name: c2_backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DB_HOST=db  # Veritabanı servisine bağlan
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app  # Canlı kod güncellemesi için (Hot Reload)
+
+  # 3. FRONTEND (React)
+  frontend:
+    build: ./frontend
+    container_name: c2_frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules # Node modules'u ezmemesi için
+
+volumes:
+  postgres_data:

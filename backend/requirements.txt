@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+sqlalchemy
+geoalchemy2
+shapely
+pydantic
+psycopg2-binary  # <-- İŞTE BU EKSİK OLABİLİR!
+requests

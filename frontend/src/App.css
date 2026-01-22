@@ -1,0 +1,101 @@
+/* Harita Tam Ekran */
+.leaflet-container {
+  width: 100%;
+  height: 100vh;
+  background-color: #0f172a; /* Koyu Tema */
+}
+
+/* --- TAKTİKSEL İKONLAR --- */
+
+/* Temel Asker Noktası */
+.tactical-icon {
+  background-color: #3b82f6; /* Dost Mavi */
+  border: 2px solid white;
+  border-radius: 50%;
+  box-sizing: border-box; /* Önemli */
+  transition: background-color 0.3s ease; /* Konum animasyonu Leaflet'e ait, biz renge karışalım */
+}
+
+/* --- SALDIRI MODU (COMBAT) --- */
+/* İkonun kendisi kırmızı olur ama ASLA hareket etmez */
+.tactical-icon.combat {
+  background-color: #ef4444; /* Düşman Kırmızı */
+  border-color: #fecaca;
+  z-index: 1000 !important; /* Diğerlerinin üstüne çıksın */
+}
+
+/* NABIZ EFEKTİ (Sanal Element ile) */
+/* Leaflet'in koordinatını bozmamak için efekti ayrı bir katmana alıyoruz */
+.tactical-icon.combat::after {
+  content: '';
+  position: absolute;
+  top: -4px; 
+  left: -4px; 
+  right: -4px; 
+  bottom: -4px;
+  border-radius: 50%;
+  border: 2px solid #ef4444;
+  opacity: 0;
+  z-index: -1; /* İkonun arkasında çalış */
+  animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+
+/* HALKA ANİMASYONU */
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.8;
+  }
+  80% {
+    transform: scale(2.5); /* Genişle */
+    opacity: 0; /* Kaybol */
+  }
+  100% {
+    transform: scale(2.5);
+    opacity: 0;
+  }
+}
+
+/* --- TAKTİK LOG PANELİ --- */
+.log-panel {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  width: 350px;
+  height: 200px;
+  background-color: rgba(0, 0, 0, 0.85); /* Koyu şeffaf zemin */
+  border: 1px solid #334155;
+  border-left: 4px solid #3b82f6; /* Sol tarafı mavi şeritli */
+  border-radius: 8px;
+  padding: 10px;
+  color: #00ff00; /* Hacker yeşili */
+  font-family: 'Courier New', Courier, monospace; /* Daktilo fontu */
+  font-size: 12px;
+  overflow-y: auto; /* Yazılar taşarsa scroll çıksın */
+  z-index: 2000; /* Haritanın en üstünde dursun */
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Log Satırları */
+.log-entry {
+  margin-bottom: 5px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding-bottom: 2px;
+}
+
+/* Zaman Damgası */
+.log-time {
+  color: #94a3b8;
+  margin-right: 8px;
+  font-weight: bold;
+}
+
+/* Mesaj Tipleri */
+.log-entry.info { color: #60a5fa; }   /* Hareketler Mavi */
+.log-entry.alert {                    /* İhlaller Kırmızı ve Kalın */
+  color: #ef4444; 
+  font-weight: bold;
+  background: rgba(239, 68, 68, 0.1);
+}
